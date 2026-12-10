@@ -17,6 +17,11 @@ namespace EZhex1991.EZSoftBone
         private EZSoftBoneForce m_Force;
         public EZSoftBoneForce force { get { return m_Force; } set { m_Force = value; } }
 
+        [SerializeField]
+        private bool m_UseUnscaledTime;
+        // Keep the force moving when Time.timeScale is 0, e.g. for soft bones using DeltaTimeMode.UnscaledDeltaTime
+        public bool useUnscaledTime { get { return m_UseUnscaledTime; } set { m_UseUnscaledTime = value; } }
+
         public float time { get; set; }
 
         private void OnEnable()
@@ -25,7 +30,7 @@ namespace EZhex1991.EZSoftBone
         }
         private void Update()
         {
-            time += Time.deltaTime;
+            time += useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
         }
 
         public Vector3 GetForce(float normalizedLength)
@@ -45,7 +50,7 @@ namespace EZhex1991.EZSoftBone
             Gizmos.matrix = Matrix4x4.TRS(transform.position, transform.rotation, Vector3.one);
             if (Application.isPlaying)
             {
-                Vector3 forceVector = force.GetForce(Time.time);
+                Vector3 forceVector = force.GetForce(time);
                 float width = forceVector.magnitude * 0.2f;
                 EZSoftBoneUtility.DrawGizmosArrow(Vector3.zero, forceVector, width, Vector3.up);
                 EZSoftBoneUtility.DrawGizmosArrow(Vector3.zero, forceVector, width, Vector3.right);

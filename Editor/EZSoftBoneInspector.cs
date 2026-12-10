@@ -13,8 +13,6 @@ namespace EZhex1991.EZSoftBone
     [CustomEditor(typeof(EZSoftBone))]
     public class EZSoftBoneInspector : Editor
     {
-        private EZSoftBone softBone;
-
         private SerializedProperty m_RootBones;
 
         private SerializedProperty m_EndBones;
@@ -45,8 +43,6 @@ namespace EZhex1991.EZSoftBone
 
         private void OnEnable()
         {
-            softBone = target as EZSoftBone;
-
             m_RootBones = serializedObject.FindProperty(nameof(m_RootBones));
 
             m_EndBones = serializedObject.FindProperty(nameof(m_EndBones));
@@ -93,6 +89,7 @@ namespace EZhex1991.EZSoftBone
             GUI.enabled = true;
             serializedObject.Update();
             bool initRequired = false;
+            bool radiusChanged = false;
 
             EditorGUI.BeginChangeCheck();
             {
@@ -131,7 +128,7 @@ namespace EZhex1991.EZSoftBone
             EditorGUILayout.PropertyField(m_RadiusCurve);
             if (EditorGUI.EndChangeCheck())
             {
-                softBone.RefreshRadius();
+                radiusChanged = true;
             }
 
             EditorGUILayout.Space();
@@ -164,9 +161,15 @@ namespace EZhex1991.EZSoftBone
 
             serializedObject.ApplyModifiedProperties();
 
-            if (initRequired)
+            // Runs after ApplyModifiedProperties so the new values are used, and on every selected object
+            if (initRequired || radiusChanged)
             {
-                softBone.InitStructures();
+                foreach (Object obj in targets)
+                {
+                    EZSoftBone softBone = obj as EZSoftBone;
+                    if (initRequired) softBone.InitStructures(); // includes RefreshRadius
+                    else softBone.RefreshRadius();
+                }
             }
         }
     }

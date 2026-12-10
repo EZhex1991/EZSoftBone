@@ -8,6 +8,9 @@
 - Fixed Sphere collider Inside Mode ignoring the collider's Transform scale.
 - Fixed an exception thrown while iterating colliders when an `EZSoftBoneCollider` referenced a non-convex MeshCollider.
 - Fixed `material` still returning the previously assigned material after `sharedMaterial` was changed.
+- Fixed the inspector refreshing the radius with the previous values, and only refreshing the first object when multiple objects were selected.
+- Fixed the material inspector keeping a stale target after Undo, prefab revert or script assignment, which could apply edits to the previously referenced material.
+- Fixed the force field gizmo using `Time.time` instead of the force field's own time, so it did not show the force actually applied.
 - Fixed a clone created with `Instantiate` silently falling back to the default material when the original, whose `material` had been accessed, was destroyed. The clone now takes its own copy in `Awake`.
 - Fixed runtime material copies and the default material being written into the serialized material field, which could leak them into saved scenes. Runtime copies are now marked `HideFlags.DontSave`, and `sharedMaterial` returns the default material without assigning it.
 
@@ -23,6 +26,7 @@
 - Accessing `material` in edit mode now logs a warning once and returns `sharedMaterial` instead of creating a copy.
 - `InitStructures()` now restores the current pose before rebuilding at runtime, so it can be called directly while simulating. Previously, bones rebuilt in a simulated pose recorded it as their rest pose.
 - Documented which runtime changes require `InitStructures()`.
+- Added `Use Unscaled Time` to `EZSoftBoneForceField`, so forces can keep moving when `Time.timeScale` is 0.
 
 ## [1.8.3] - 2026-12-10
 

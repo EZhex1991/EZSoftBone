@@ -11,6 +11,7 @@ using UnityEngine;
 
 namespace EZhex1991.EZSoftBone
 {
+    // Draws with EditorGUILayout after the field, so it only supports single (non-array) fields.
     [CustomPropertyDrawer(typeof(EZNestedEditorAttribute))]
     public class EZNestedEditorDrawer : PropertyDrawer
     {
@@ -50,9 +51,9 @@ namespace EZhex1991.EZSoftBone
         }
     }
 
+    // Draws with EditorGUILayout after the field, so it only supports single (non-array) fields.
     public abstract class EZNestedPropertyDrawer : PropertyDrawer
     {
-        protected bool initialized;
         protected SerializedObject serializedObject;
 
         protected abstract void GetSerializedProperties();
@@ -67,20 +68,17 @@ namespace EZhex1991.EZSoftBone
             }
             else
             {
-                EditorGUI.BeginChangeCheck();
                 EditorGUI.PropertyField(position, property, label, true);
-                if (EditorGUI.EndChangeCheck() || !initialized)
+                // Compare with the current reference every time, so changes from Undo, prefab revert or scripts are picked up
+                Object target = property.objectReferenceValue;
+                if (target == null)
                 {
-                    if (property.objectReferenceValue == null)
-                    {
-                        serializedObject = null;
-                    }
-                    else
-                    {
-                        serializedObject = new SerializedObject(property.objectReferenceValue);
-                        GetSerializedProperties();
-                    }
-                    initialized = true;
+                    serializedObject = null;
+                }
+                else if (serializedObject == null || serializedObject.targetObject != target)
+                {
+                    serializedObject = new SerializedObject(target);
+                    GetSerializedProperties();
                 }
                 if (serializedObject != null)
                 {

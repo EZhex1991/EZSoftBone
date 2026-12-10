@@ -109,6 +109,7 @@ Assets/Create/EZSoftBone/SBForce
 ![EZSoftBoneForce_Perlin](Documentation~/Images/EZSoftBoneForce_Inspector_Perlin.png)
 
 - Conductivity: Force conductivity.
+- Use Unscaled Time (EZSoftBoneForceField): Advance the force with `Time.unscaledDeltaTime`, so it keeps moving when `Time.timeScale` is 0. Enable it for soft bones using Unscaled Delta Time.
 - Force: Base force magnitude. (applied along local Z-axis)
 - Turbulence: Turbulence vector magnitude.
 - Turbulence Mode:

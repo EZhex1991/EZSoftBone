@@ -109,6 +109,7 @@ Assets/Create/EZSoftBone/SBForce
 ![EZSoftBoneForce_Perlin](Documentation~/Images/EZSoftBoneForce_Inspector_Perlin.png)
 
 - Conductivity: 传导性
+- Use Unscaled Time（EZSoftBoneForceField）: 使用`Time.unscaledDeltaTime`推进力的时间，`Time.timeScale`为0时力仍会变化，配合使用Unscaled Delta Time的骨骼使用
 - Force: 基础力的大小 (Z轴方向)
 - Turbulence: 动荡大小
 - Turbulence Mode:
