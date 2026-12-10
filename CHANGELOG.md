@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- Prevented invalid force values when the force time cycle is zero.
+- Added safeguards for missing force modules, invalid colliders, and degenerate collision directions.
+- Prevented Gravity Aligner floating-point errors.
+- Released runtime-created material instances when they are no longer needed.
+
 ## [1.8.2] - 2026-11-24
 
 ### Changed
