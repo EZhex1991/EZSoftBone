@@ -30,6 +30,9 @@ namespace EZhex1991.EZSoftBone
         private bool m_InsideMode;
         public bool insideMode { get { return m_InsideMode; } set { m_InsideMode = value; } }
 
+        // Warn instead of disabling: Collide runs while EnabledColliders is being iterated.
+        private bool m_InsideModeWarned;
+
         public override void Collide(ref Vector3 position, float spacing)
         {
             if (referenceCollider is SphereCollider)
@@ -50,27 +53,21 @@ namespace EZhex1991.EZSoftBone
                 if (insideMode) EZSoftBoneUtility.PointInsideBox(ref position, collider, spacing + margin);
                 else EZSoftBoneUtility.PointOutsideBox(ref position, collider, spacing + margin);
             }
-            else if (referenceCollider is MeshCollider)
+            else if (referenceCollider != null)
             {
-                if (!CheckConvex(referenceCollider as MeshCollider))
-                {
-                    Debug.LogError("Non-Convex Mesh Collider is not supported", this);
-                    enabled = false;
-                    return;
-                }
+                // Other collider types (MeshCollider, TerrainCollider, ...) go through Physics.ComputePenetration.
+                // Non-convex meshes are surfaces, so only bones touching the surface are pushed out.
                 if (insideMode)
                 {
-                    Debug.LogError("Inside Mode On Mesh Collider is not supported", this);
-                    insideMode = false;
+                    if (!m_InsideModeWarned)
+                    {
+                        Debug.LogWarning("Inside Mode is only supported on Sphere, Capsule and Box colliders", this);
+                        m_InsideModeWarned = true;
+                    }
                     return;
                 }
                 EZSoftBoneUtility.PointOutsideCollider(ref position, referenceCollider, spacing + margin);
             }
-        }
-
-        private bool CheckConvex(MeshCollider meshCollider)
-        {
-            return meshCollider.sharedMesh != null && meshCollider.convex;
         }
 
         private void Reset()

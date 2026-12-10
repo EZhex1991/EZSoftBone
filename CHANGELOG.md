@@ -1,5 +1,22 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- Fixed Box collider spacing being distorted when the collider's Transform is rotated by angles other than multiples of 90 degrees.
+- Fixed Sphere collider Inside Mode ignoring the collider's Transform scale.
+- Fixed an exception thrown while iterating colliders when an `EZSoftBoneCollider` referenced a non-convex MeshCollider.
+
+### Changed
+
+- Generic collision (Extra Colliders and non-primitive reference colliders) now uses `Physics.ComputePenetration`, pushing bones out to the surface in one step instead of moving them out gradually.
+- `EZSoftBoneCollider` now supports non-convex MeshCollider (surface contact only) and other collider types such as TerrainCollider.
+- Inside Mode on non-primitive colliders now logs a warning once instead of changing the `Inside Mode` setting.
+- Forces (Gravity, Force Module and Custom Force) are now multiplied by the uniform world scale (largest absolute axis of `lossyScale`, matching Radius) instead of the per-axis `localScale`. This fixes reversed forces on mirrored (negative-scale) objects, wrong directions on rotated non-uniformly scaled objects, and parent scale being ignored. Unchanged for objects with positive uniform scale and unscaled parents.
+- Sleep Threshold is now scaled with the same world scale, so sleeping behaves the same at any object size.
+- Added the `globalScale` property.
+
 ## [1.8.3] - 2026-12-10
 
 ### Fixed

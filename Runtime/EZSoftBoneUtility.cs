@@ -79,7 +79,9 @@ namespace EZhex1991.EZSoftBone
 
         public static void PointInsideSphere(ref Vector3 position, SphereCollider collider, float spacing)
         {
-            PointInsideSphere(ref position, collider.transform.TransformPoint(collider.center), Mathf.Max(0, collider.radius - spacing));
+            Vector3 scale = collider.transform.lossyScale.Abs();
+            float radius = collider.radius * scale.Max();
+            PointInsideSphere(ref position, collider.transform.TransformPoint(collider.center), Mathf.Max(0, radius - spacing));
         }
         private static void PointInsideSphere(ref Vector3 position, Vector3 spherePosition, float radius)
         {
@@ -214,7 +216,7 @@ namespace EZhex1991.EZSoftBone
         public static void PointOutsideBox(ref Vector3 position, BoxCollider collider, float spacing)
         {
             Vector3 positionToCollider = collider.transform.InverseTransformPoint(position) - collider.center;
-            PointOutsideBox(ref positionToCollider, collider.size.Abs() / 2 + collider.transform.InverseTransformVector(Vector3.one * spacing).Abs());
+            PointOutsideBox(ref positionToCollider, collider.size.Abs() / 2 + GetLocalSpacing(collider.transform, spacing));
             position = collider.transform.TransformPoint(collider.center + positionToCollider);
         }
         private static void PointOutsideBox(ref Vector3 position, Vector3 boxSize)
@@ -251,7 +253,7 @@ namespace EZhex1991.EZSoftBone
         public static void PointInsideBox(ref Vector3 position, BoxCollider collider, float spacing)
         {
             Vector3 positionToCollider = collider.transform.InverseTransformPoint(position) - collider.center;
-            PointInsideBox(ref positionToCollider, collider.size.Abs() / 2 - collider.transform.InverseTransformVector(Vector3.one * spacing).Abs());
+            PointInsideBox(ref positionToCollider, collider.size.Abs() / 2 - GetLocalSpacing(collider.transform, spacing));
             position = collider.transform.TransformPoint(collider.center + positionToCollider);
         }
         private static void PointInsideBox(ref Vector3 position, Vector3 boxSize)
@@ -262,22 +264,48 @@ namespace EZhex1991.EZSoftBone
             if (distanceToCenter.z > boxSize.z) position.z = Mathf.Sign(position.z) * boxSize.z;
         }
 
+        private static SphereCollider s_Probe;
+        // Hidden trigger sphere representing a bone in Physics.ComputePenetration. Its own position is irrelevant
+        // because poses are passed explicitly; it is kept far away so it never produces trigger events.
+        private static SphereCollider GetProbe()
+        {
+            if (s_Probe == null)
+            {
+                GameObject probeObject = new GameObject("EZSoftBone_CollisionProbe");
+                probeObject.transform.position = new Vector3(0, -100000, 0);
+                if (Application.isPlaying)
+                {
+                    probeObject.hideFlags = HideFlags.HideInHierarchy;
+                    Object.DontDestroyOnLoad(probeObject);
+                }
+                else
+                {
+                    probeObject.hideFlags = HideFlags.HideAndDontSave;
+                }
+                s_Probe = probeObject.AddComponent<SphereCollider>();
+                s_Probe.isTrigger = true;
+            }
+            return s_Probe;
+        }
+
         public static void PointOutsideCollider(ref Vector3 position, Collider collider, float spacing)
         {
-            Vector3 closestPoint = collider.ClosestPoint(position);
-            if (position == closestPoint) // inside collider
+            spacing = Mathf.Max(spacing, 1e-4f);
+            Bounds bounds = collider.bounds;
+            bounds.Expand(spacing * 2);
+            if (!bounds.Contains(position)) return;
+
+            SphereCollider probe = GetProbe();
+            if (probe.radius != spacing) probe.radius = spacing;
+
+            Transform colliderTransform = collider.transform;
+            Vector3 direction;
+            float distance;
+            if (Physics.ComputePenetration(probe, position, Quaternion.identity,
+                                           collider, colliderTransform.position, colliderTransform.rotation,
+                                           out direction, out distance))
             {
-                Vector3 bounceDir = position - collider.bounds.center;
-                Debug.DrawLine(collider.bounds.center, closestPoint, Color.red);
-                position = closestPoint + NormalizeOr(bounceDir, Vector3.up) * spacing;
-            }
-            else
-            {
-                Vector3 bounceDir = position - closestPoint;
-                if (bounceDir.magnitude < spacing)
-                {
-                    position = closestPoint + NormalizeOr(bounceDir, Vector3.up) * spacing;
-                }
+                position += direction * distance;
             }
         }
 
@@ -308,6 +336,13 @@ namespace EZhex1991.EZSoftBone
             if (perpendicular.sqrMagnitude <= 1e-12f)
                 perpendicular = Vector3.Cross(direction, Vector3.right);
             return NormalizeOr(perpendicular, Vector3.right);
+        }
+
+        // Converts a world-space distance to each local axis; unlike InverseTransformVector, the result does not depend on rotation.
+        private static Vector3 GetLocalSpacing(Transform transform, float spacing)
+        {
+            Vector3 scale = transform.lossyScale.Abs();
+            return new Vector3(spacing / Mathf.Max(scale.x, 1e-6f), spacing / Mathf.Max(scale.y, 1e-6f), spacing / Mathf.Max(scale.z, 1e-6f));
         }
 
         private static float SignOrPositive(float value)

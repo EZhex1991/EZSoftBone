@@ -53,7 +53,7 @@ EZSoftBone是一个简单动力学模拟器，你可以用它实现自然的头�
   - Radius: 骨骼的碰撞球大小
   - Radius Curve: 碰撞球大小的分布
 - Gravity
-  - Gravity: 应用于该骨骼的重力
+  - Gravity: 应用于该骨骼的重力。重力、ForceModule输出和Custom Force都会乘以物体的世界缩放（`lossyScale`绝对值的最大分量，与Radius相同），使模拟效果不随物体大小变化
   - Gravity Aligner: 指定一个Transform作为重力的参考系，重力对骨骼系统的影响大小与参考系的Y轴和世界坐标系的Y轴的点乘成负相关  
     - *例：创建新物体保持其世界坐标下的旋转为0，拖拽到人物头部节点下，将其作为头发的Aligner，则人物站立时头发不受重力影响，躺下或低头时重力影响加大*
     - 创建菜单来轻松重置一个Transform的世界旋转，你可以参考这个页面：[EZTransformContextMenu](https://github.com/EZhex1991/EZEditorTools/blob/main/Editor/General/EZTransformContextMenu.cs)
@@ -68,7 +68,7 @@ EZSoftBone是一个简单动力学模拟器，你可以用它实现自然的头�
     - Delta Time: UnityEngine.Time.deltaTime
     - Unscaled Delta Time: UnityEngine.Time.unscaledDeltaTime
     - Constant: 可指定固定值
-  - Sleep Threshold: 小于该值的速度会视为静止（高帧率时调节该数值防止异常抖动）
+  - Sleep Threshold: 小于该值的速度会视为静止，数值以缩放为1时为准，会随物体的世界缩放调整（高帧率时调节该数值防止异常抖动）
 
 ## EZSoftBoneMaterial
 
@@ -87,9 +87,9 @@ Assets/Create/EZSoftBone/SBMat
 
 ![EZSoftBoneCollider](Documentation~/Images/EZSoftBoneCollider_Inspector.png)
 
-- Reference Collider: 所有类型的Collider都可以作为Reference，**EZSoftBoneCollider并不需要和它的ReferenceCollider在同一GameObject上**
-- Margin:
-- Inside Mode: 
+- Reference Collider: 所有类型的Collider都可以作为Reference，**EZSoftBoneCollider并不需要和它的ReferenceCollider在同一GameObject上**。Sphere、Capsule、Box使用专门的计算；其他类型（包括非凸MeshCollider和TerrainCollider）使用`Physics.ComputePenetration`。非凸网格按表面处理，已经完全穿入网格内部的骨骼不会被推出。出于性能和稳定性考虑，推荐使用基本形状的碰撞体
+- Margin: 碰撞间距
+- Inside Mode: 内部碰撞模式，仅支持Sphere、Capsule、Box
 
 ## EZSoftBoneForce
 

@@ -351,6 +351,7 @@ namespace EZhex1991.EZSoftBone
         public Transform simulateSpace { get { return m_SimulateSpace; } set { m_SimulateSpace = value; } }
         #endregion
 
+        public float globalScale { get; private set; } = 1;
         public float globalRadius { get; private set; }
         public Vector3 globalForce { get; private set; }
 
@@ -564,7 +565,8 @@ namespace EZhex1991.EZSoftBone
         }
         public void RefreshRadius()
         {
-            globalRadius = transform.lossyScale.Abs().Max() * radius;
+            globalScale = transform.lossyScale.Abs().Max();
+            globalRadius = globalScale * radius;
             for (int i = 0; i < m_Structures.Count; i++)
             {
                 m_Structures[i].Inflate(globalRadius, radiusCurve);
@@ -576,7 +578,8 @@ namespace EZhex1991.EZSoftBone
             if (deltaTime <= DeltaTime_Min) return;
 
             // radius
-            globalRadius = transform.lossyScale.Abs().Max() * radius;
+            globalScale = transform.lossyScale.Abs().Max();
+            globalRadius = globalScale * radius;
 
             // parameters
             for (int j = 0; j < m_Structures.Count; j++)
@@ -618,14 +621,13 @@ namespace EZhex1991.EZSoftBone
                 {
                     force += customForce(bone.normalizedLength);
                 }
-                force.x *= transform.localScale.x;
-                force.y *= transform.localScale.y;
-                force.z *= transform.localScale.z;
+                // Scale forces and the sleep threshold with object size so the simulation looks the same at any scale
+                force *= globalScale;
                 bone.speed += force * (1 - bone.resistance);
 
                 // Damping (inertia attenuation)
                 bone.speed *= 1 - bone.damping;
-                if (bone.speed.sqrMagnitude > sleepThreshold)
+                if (bone.speed.sqrMagnitude > sleepThreshold * globalScale * globalScale)
                 {
                     newWorldPosition += bone.speed * deltaTime;
                 }

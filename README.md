@@ -53,7 +53,7 @@ Tutorial Videos:
   - Radius: Radius of bone collision spheres.
   - Radius Curve: Distribution profile for collision-sphere radius.
 - Gravity
-  - Gravity: Gravity magnitude applied to this bone system.
+  - Gravity: Gravity magnitude applied to this bone system. Gravity, Force Module output and Custom Force are multiplied by the object's world scale (largest absolute axis of `lossyScale`, the same factor used for Radius), so the simulation looks the same at any scale.
   - Gravity Aligner: Assign a Transform as gravity reference frame. Effective gravity strength is inversely correlated with the dot-product between the aligner's Y-axis and world-space Y-axis.
     - *eg: Create a GameObject with zero world-space rotation, parent it under the character's head, and assign it as the hair-system Gravity Aligner. You will see the Grivity barely affects hair while the character stands upright, and gravity effect increases when the character lies down or bows their head.*
     - For a context-menu to reset a Transform's world rotation, refer to: [EZTransformContextMenu](https://github.com/EZhex1991/EZEditorTools/blob/main/Editor/General/EZTransformContextMenu.cs)
@@ -68,7 +68,7 @@ Tutorial Videos:
     - Delta Time: `UnityEngine.Time.deltaTime`.
     - Unscaled Delta Time: `UnityEngine.Time.unscaledDeltaTime`.
     - Constant: User-defined fixed time-step value.
-  - Sleep Threshold: Nodes with velocity below this value are considered stationary. Adjust this value at high frame-rates to suppress abnormal jitter.
+  - Sleep Threshold: Nodes with velocity below this value are considered stationary. The value is defined at scale 1 and scaled with the object's world scale. Adjust this value at high frame-rates to suppress abnormal jitter.
 
 ## EZSoftBoneMaterial
 
@@ -87,9 +87,9 @@ Each parameter have an associated Curve, defining how values distribute across t
 
 ![EZSoftBoneCollider](Documentation~/Images/EZSoftBoneCollider_Inspector.png)
 
-- Reference Collider: All type of Unity Collider can be referenced, **An EZSoftBoneCollider does not need to reside on the same GameObject as its reference collider.**
+- Reference Collider: All type of Unity Collider can be referenced, **An EZSoftBoneCollider does not need to reside on the same GameObject as its reference collider.** Sphere, Capsule and Box colliders use dedicated calculations; other types (including non-convex MeshCollider and TerrainCollider) use `Physics.ComputePenetration`. A non-convex mesh is treated as a surface, so bones that have already passed completely inside it will not be pushed out. Primitive colliders are recommended for performance and stability.
 - Margin: Collision margin
-- Inside Mode: Inside-collsion behaviour setting
+- Inside Mode: Inside-collsion behaviour setting, only supported on Sphere, Capsule and Box colliders
 
 ## EZSoftBoneForce
 
