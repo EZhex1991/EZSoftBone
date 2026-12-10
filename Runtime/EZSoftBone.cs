@@ -222,15 +222,16 @@ namespace EZhex1991.EZSoftBone
         }
 
         [SerializeField]
-        private List<Transform> m_RootBones;
+        private List<Transform> m_RootBones = new List<Transform>();
         public List<Transform> rootBones { get { return m_RootBones; } }
         [SerializeField]
-        private List<Transform> m_EndBones;
+        private List<Transform> m_EndBones = new List<Transform>();
         public List<Transform> endBones { get { return m_EndBones; } }
 
         [SerializeField]
         private EZSoftBoneMaterial m_Material;
         private EZSoftBoneMaterial m_InstanceMaterial;
+        private bool m_OwnsInstanceMaterial;
         public EZSoftBoneMaterial sharedMaterial
         {
             get
@@ -241,6 +242,7 @@ namespace EZhex1991.EZSoftBone
             }
             set
             {
+                DestroyInstanceMaterial();
                 m_Material = value;
             }
         }
@@ -251,13 +253,31 @@ namespace EZhex1991.EZSoftBone
                 if (m_InstanceMaterial == null)
                 {
                     m_InstanceMaterial = m_Material = Instantiate(sharedMaterial);
+                    m_OwnsInstanceMaterial = true;
                 }
                 return m_InstanceMaterial;
             }
             set
             {
+                DestroyInstanceMaterial();
                 m_InstanceMaterial = m_Material = value;
             }
+        }
+
+        private void OnDestroy()
+        {
+            DestroyInstanceMaterial();
+        }
+
+        private void DestroyInstanceMaterial()
+        {
+            if (!m_OwnsInstanceMaterial || m_InstanceMaterial == null) return;
+
+            if (Application.isPlaying) Destroy(m_InstanceMaterial);
+            else DestroyImmediate(m_InstanceMaterial);
+
+            m_InstanceMaterial = null;
+            m_OwnsInstanceMaterial = false;
         }
 
         #region Structure
@@ -571,7 +591,8 @@ namespace EZhex1991.EZSoftBone
             {
                 Vector3 alignedDir = gravityAligner.TransformDirection(gravity).normalized;
                 Vector3 globalDir = gravity.normalized;
-                float attenuation = Mathf.Acos(Vector3.Dot(alignedDir, globalDir)) / Mathf.PI;
+                float dot = Mathf.Clamp(Vector3.Dot(alignedDir, globalDir), -1f, 1f);
+                float attenuation = Mathf.Acos(dot) / Mathf.PI;
                 globalForce *= attenuation;
             }
 
@@ -651,7 +672,7 @@ namespace EZhex1991.EZSoftBone
                     }
                     foreach (Collider collider in extraColliders)
                     {
-                        if (bone.transform != collider.transform && collider.enabled)
+                        if (collider != null && bone.transform != collider.transform && collider.enabled)
                             EZSoftBoneUtility.PointOutsideCollider(ref newWorldPosition, collider, bone.radius);
                     }
                 }

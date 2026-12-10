@@ -10,6 +10,8 @@ namespace EZhex1991.EZSoftBone
     [CreateAssetMenu(fileName = "SBForce", menuName = "EZSoftBone/SBForce", order = (int)EZAssetMenuOrder.SBForce)]
     public class EZSoftBoneForce : ScriptableObject
     {
+        private const float TimeCycleMin = 1e-6f;
+
         [SerializeField]
         private float m_Force = 1;
         public float force { get { return m_Force; } set { m_Force = value; } }
@@ -37,7 +39,7 @@ namespace EZhex1991.EZSoftBone
         #region Curve
         [SerializeField]
         private float m_TimeCycle = 2f;
-        public float timeCycle { get { return m_TimeCycle; } set { m_TimeCycle = Mathf.Max(0, value); } }
+        public float timeCycle { get { return m_TimeCycle; } set { m_TimeCycle = Mathf.Max(TimeCycleMin, value); } }
 
         [SerializeField, EZCurveRect(0, -1, 1, 2)]
         private AnimationCurve m_CurveX = AnimationCurve.Linear(0, 0, 1, 1);
@@ -53,7 +55,8 @@ namespace EZhex1991.EZSoftBone
             switch (turbulenceMode)
             {
                 case TurbulenceMode.Curve:
-                    time = Mathf.Repeat(time, m_TimeCycle) / m_TimeCycle;
+                    float timeCycle = Mathf.Max(TimeCycleMin, m_TimeCycle);
+                    time = Mathf.Repeat(time, timeCycle) / timeCycle;
                     tbl.x *= Curve(m_CurveX, time);
                     tbl.y *= Curve(m_CurveY, time);
                     tbl.z *= Curve(m_CurveZ, time);
@@ -65,6 +68,11 @@ namespace EZhex1991.EZSoftBone
                     break;
             }
             return new Vector3(0, 0, force) + tbl;
+        }
+
+        private void OnValidate()
+        {
+            m_TimeCycle = Mathf.Max(TimeCycleMin, m_TimeCycle);
         }
 
         private float Perlin(float x, float y)

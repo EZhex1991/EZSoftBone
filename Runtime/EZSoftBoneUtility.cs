@@ -73,20 +73,20 @@ namespace EZhex1991.EZSoftBone
             Vector3 bounceDir = position - spherePosition;
             if (bounceDir.magnitude < radius)
             {
-                position = spherePosition + bounceDir.normalized * radius;
+                position = spherePosition + NormalizeOr(bounceDir, Vector3.up) * radius;
             }
         }
 
         public static void PointInsideSphere(ref Vector3 position, SphereCollider collider, float spacing)
         {
-            PointInsideSphere(ref position, collider.transform.TransformPoint(collider.center), collider.radius - spacing);
+            PointInsideSphere(ref position, collider.transform.TransformPoint(collider.center), Mathf.Max(0, collider.radius - spacing));
         }
         private static void PointInsideSphere(ref Vector3 position, Vector3 spherePosition, float radius)
         {
             Vector3 bounceDir = position - spherePosition;
             if (bounceDir.magnitude > radius)
             {
-                position = spherePosition + bounceDir.normalized * radius;
+                position = spherePosition + NormalizeOr(bounceDir, Vector3.up) * radius;
             }
         }
 
@@ -117,7 +117,7 @@ namespace EZhex1991.EZSoftBone
                 float bounceDis = radius - bounceDir.magnitude;
                 if (bounceDis > 0)
                 {
-                    position += bounceDir.normalized * bounceDis;
+                    position += NormalizeOr(bounceDir, GetPerpendicularDirection(capsuleDir)) * bounceDis;
                 }
             }
         }
@@ -127,7 +127,7 @@ namespace EZhex1991.EZSoftBone
             Vector3 center0, center1;
             float radius;
             GetCapsuleParams(collider, out center0, out center1, out radius);
-            PointInsideCapsule(ref position, center0, center1, radius - spacing);
+            PointInsideCapsule(ref position, center0, center1, Mathf.Max(0, radius - spacing));
         }
         private static void PointInsideCapsule(ref Vector3 position, Vector3 center0, Vector3 center1, float radius)
         {
@@ -149,7 +149,7 @@ namespace EZhex1991.EZSoftBone
                 float bounceDis = radius - bounceDir.magnitude;
                 if (bounceDis < 0)
                 {
-                    position += bounceDir.normalized * bounceDis;
+                    position += NormalizeOr(bounceDir, GetPerpendicularDirection(capsuleDir)) * bounceDis;
                 }
             }
         }
@@ -174,11 +174,11 @@ namespace EZhex1991.EZSoftBone
                 {
                     if (distanceSide < distanceAlong)
                     {
-                        position += directionSide.normalized * distanceSide;
+                        position += NormalizeOr(directionSide, GetPerpendicularDirection(direction)) * distanceSide;
                     }
                     else
                     {
-                        position += directionAlong.normalized * distanceAlong;
+                        position += NormalizeOr(directionAlong, direction) * distanceAlong;
                     }
                 }
             }
@@ -189,7 +189,7 @@ namespace EZhex1991.EZSoftBone
             Vector3 center, direction;
             float radius, height;
             GetCylinderParams(transform, out center, out direction, out radius, out height);
-            PointInsideCylinder(ref position, center, direction, radius - spacing, height - spacing);
+            PointInsideCylinder(ref position, center, direction, Mathf.Max(0, radius - spacing), Mathf.Max(0, height - spacing));
         }
         private static void PointInsideCylinder(ref Vector3 position, Vector3 center, Vector3 direction, float radius, float height)
         {
@@ -202,11 +202,11 @@ namespace EZhex1991.EZSoftBone
             {
                 if (distanceSide < distanceAlong)
                 {
-                    position += directionSide.normalized * distanceSide;
+                    position += NormalizeOr(directionSide, GetPerpendicularDirection(direction)) * distanceSide;
                 }
                 else
                 {
-                    position += directionAlong.normalized * distanceAlong;
+                    position += NormalizeOr(directionAlong, direction) * distanceAlong;
                 }
             }
         }
@@ -227,22 +227,22 @@ namespace EZhex1991.EZSoftBone
                 {
                     if (distance.x < distance.z)
                     {
-                        position.x = Mathf.Sign(position.x) * boxSize.x;
+                        position.x = SignOrPositive(position.x) * boxSize.x;
                     }
                     else
                     {
-                        position.z = Mathf.Sign(position.z) * boxSize.z;
+                        position.z = SignOrPositive(position.z) * boxSize.z;
                     }
                 }
                 else
                 {
                     if (distance.y < distance.z)
                     {
-                        position.y = Mathf.Sign(position.y) * boxSize.y;
+                        position.y = SignOrPositive(position.y) * boxSize.y;
                     }
                     else
                     {
-                        position.z = Mathf.Sign(position.z) * boxSize.z;
+                        position.z = SignOrPositive(position.z) * boxSize.z;
                     }
                 }
             }
@@ -269,14 +269,14 @@ namespace EZhex1991.EZSoftBone
             {
                 Vector3 bounceDir = position - collider.bounds.center;
                 Debug.DrawLine(collider.bounds.center, closestPoint, Color.red);
-                position = closestPoint + bounceDir.normalized * spacing;
+                position = closestPoint + NormalizeOr(bounceDir, Vector3.up) * spacing;
             }
             else
             {
                 Vector3 bounceDir = position - closestPoint;
                 if (bounceDir.magnitude < spacing)
                 {
-                    position = closestPoint + bounceDir.normalized * spacing;
+                    position = closestPoint + NormalizeOr(bounceDir, Vector3.up) * spacing;
                 }
             }
         }
@@ -295,6 +295,26 @@ namespace EZhex1991.EZSoftBone
             vertices[7] = vertices[0];
             DrawGizmosPolyLine(vertices);
         }
+
+        private static Vector3 NormalizeOr(Vector3 value, Vector3 fallback)
+        {
+            if (value.sqrMagnitude > 1e-12f) return value.normalized;
+            return fallback.sqrMagnitude > 1e-12f ? fallback.normalized : Vector3.up;
+        }
+
+        private static Vector3 GetPerpendicularDirection(Vector3 direction)
+        {
+            Vector3 perpendicular = Vector3.Cross(direction, Vector3.up);
+            if (perpendicular.sqrMagnitude <= 1e-12f)
+                perpendicular = Vector3.Cross(direction, Vector3.right);
+            return NormalizeOr(perpendicular, Vector3.right);
+        }
+
+        private static float SignOrPositive(float value)
+        {
+            return value < 0 ? -1 : 1;
+        }
+
         public static void DrawGizmosPolyLine(params Vector3[] vertices)
         {
             for (int i = 0; i < vertices.Length - 1; i++)

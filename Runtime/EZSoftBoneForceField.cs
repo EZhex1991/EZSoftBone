@@ -30,6 +30,7 @@ namespace EZhex1991.EZSoftBone
 
         public Vector3 GetForce(float normalizedLength)
         {
+            if (force == null) return Vector3.zero;
             return transform.TransformDirection(force.GetForce(time - conductivity * normalizedLength));
         }
 
