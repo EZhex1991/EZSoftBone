@@ -70,6 +70,16 @@ EZSoftBone是一个简单动力学模拟器，你可以用它实现自然的头�
     - Constant: 可指定固定值
   - Sleep Threshold: 小于该值的速度会视为静止，数值以缩放为1时为准，会随物体的世界缩放调整（高帧率时调节该数值防止异常抖动）
 
+### 运行时修改结构
+
+骨骼结构只在`Awake`中构建一次。运行时发生以下修改后，需要调用一次`InitStructures()`；该方法会先还原当前姿态再重建，模拟过程中可以直接调用：
+
+- 修改`rootBones`、`endBones`、`startDepth`、`siblingConstraints`、`closedSiblings`、`lengthUnification`或`simulateSpace`
+- 修改骨骼层级（增删子骨骼、激活或禁用子骨骼）
+- 通过`AddComponent`添加组件并完成配置后
+
+Material、Radius、Gravity、Force等其他设置修改后立即生效
+
 ## EZSoftBoneMaterial
 
 Assets/Create/EZSoftBone/SBMat

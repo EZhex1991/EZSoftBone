@@ -230,15 +230,14 @@ namespace EZhex1991.EZSoftBone
 
         [SerializeField]
         private EZSoftBoneMaterial m_Material;
+        // Only holds a copy created by this component (same convention as Renderer.material)
         private EZSoftBoneMaterial m_InstanceMaterial;
-        private bool m_OwnsInstanceMaterial;
+        private bool m_EditModeMaterialWarned;
         public EZSoftBoneMaterial sharedMaterial
         {
             get
             {
-                if (m_Material == null)
-                    m_Material = EZSoftBoneMaterial.defaultMaterial;
-                return m_Material;
+                return m_Material != null ? m_Material : EZSoftBoneMaterial.defaultMaterial;
             }
             set
             {
@@ -250,18 +249,35 @@ namespace EZhex1991.EZSoftBone
         {
             get
             {
-                if (m_InstanceMaterial == null)
+                if (!Application.isPlaying)
                 {
-                    m_InstanceMaterial = m_Material = Instantiate(sharedMaterial);
-                    m_OwnsInstanceMaterial = true;
+                    if (!m_EditModeMaterialWarned)
+                    {
+                        Debug.LogWarning("Accessing EZSoftBone.material in edit mode would leak a material copy into the scene, sharedMaterial is returned instead. Use sharedMaterial in edit mode.", this);
+                        m_EditModeMaterialWarned = true;
+                    }
+                    return sharedMaterial;
                 }
+                if (m_InstanceMaterial == null)
+                    m_InstanceMaterial = m_Material = CreateInstanceMaterial(sharedMaterial);
                 return m_InstanceMaterial;
             }
             set
             {
-                DestroyInstanceMaterial();
-                m_InstanceMaterial = m_Material = value;
+                sharedMaterial = value;
             }
+        }
+
+        // DontSave marks the copy as runtime-only, so it is never saved and a clone can recognize it in Awake.
+        private static EZSoftBoneMaterial CreateInstanceMaterial(EZSoftBoneMaterial source)
+        {
+            EZSoftBoneMaterial instance = Instantiate(source);
+            instance.hideFlags = HideFlags.DontSave;
+            return instance;
+        }
+        private static bool IsInstanceMaterial(EZSoftBoneMaterial material)
+        {
+            return material != null && (material.hideFlags & HideFlags.DontSave) == HideFlags.DontSave;
         }
 
         private void OnDestroy()
@@ -271,13 +287,12 @@ namespace EZhex1991.EZSoftBone
 
         private void DestroyInstanceMaterial()
         {
-            if (!m_OwnsInstanceMaterial || m_InstanceMaterial == null) return;
+            if (m_InstanceMaterial == null) return;
 
             if (Application.isPlaying) Destroy(m_InstanceMaterial);
             else DestroyImmediate(m_InstanceMaterial);
 
             m_InstanceMaterial = null;
-            m_OwnsInstanceMaterial = false;
         }
 
         #region Structure
@@ -358,9 +373,14 @@ namespace EZhex1991.EZSoftBone
         public CustomForce customForce;
 
         private List<Bone> m_Structures = new List<Bone>();
+        private int m_BuiltStartDepth;
 
         private void Awake()
         {
+            // A clone created with Instantiate still references the original's runtime copy,
+            // which the original destroys in OnDestroy; take an own copy instead.
+            if (m_InstanceMaterial == null && IsInstanceMaterial(m_Material))
+                m_InstanceMaterial = m_Material = CreateInstanceMaterial(m_Material);
             InitStructures();
         }
         private void OnEnable()
@@ -454,6 +474,11 @@ namespace EZhex1991.EZSoftBone
         }
         public void InitStructures()
         {
+            // At runtime the bones may still be in last frame's simulated pose, which new bones would record as
+            // their rest pose; restore it first, using the depth the current structures were built with.
+            if (Application.isPlaying) RevertTransforms(m_BuiltStartDepth);
+            m_BuiltStartDepth = startDepth;
+
             CreateBones();
             SetSiblings();
             SetTreeLength();

@@ -70,6 +70,16 @@ Tutorial Videos:
     - Constant: User-defined fixed time-step value.
   - Sleep Threshold: Nodes with velocity below this value are considered stationary. The value is defined at scale 1 and scaled with the object's world scale. Adjust this value at high frame-rates to suppress abnormal jitter.
 
+### Changing the structure at runtime
+
+The bone structure is built once in `Awake`. Call `InitStructures()` after any of the following changes at runtime; it restores the current pose before rebuilding, so it is safe to call while simulating:
+
+- Changing `rootBones`, `endBones`, `startDepth`, `siblingConstraints`, `closedSiblings`, `lengthUnification` or `simulateSpace`
+- Changing the bone hierarchy (adding or removing child bones, activating or deactivating child bones)
+- Configuring a component added with `AddComponent`
+
+Other settings such as Material, Radius, Gravity and Force take effect immediately.
+
 ## EZSoftBoneMaterial
 
 Assets/Create/EZSoftBone/SBMat

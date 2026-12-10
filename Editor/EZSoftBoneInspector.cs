@@ -166,15 +166,7 @@ namespace EZhex1991.EZSoftBone
 
             if (initRequired)
             {
-                if (Application.isPlaying)
-                {
-                    softBone.RevertTransforms();
-                    softBone.InitStructures();
-                }
-                else
-                {
-                    softBone.InitStructures();
-                }
+                softBone.InitStructures();
             }
         }
     }

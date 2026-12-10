@@ -7,6 +7,9 @@
 - Fixed Box collider spacing being distorted when the collider's Transform is rotated by angles other than multiples of 90 degrees.
 - Fixed Sphere collider Inside Mode ignoring the collider's Transform scale.
 - Fixed an exception thrown while iterating colliders when an `EZSoftBoneCollider` referenced a non-convex MeshCollider.
+- Fixed `material` still returning the previously assigned material after `sharedMaterial` was changed.
+- Fixed a clone created with `Instantiate` silently falling back to the default material when the original, whose `material` had been accessed, was destroyed. The clone now takes its own copy in `Awake`.
+- Fixed runtime material copies and the default material being written into the serialized material field, which could leak them into saved scenes. Runtime copies are now marked `HideFlags.DontSave`, and `sharedMaterial` returns the default material without assigning it.
 
 ### Changed
 
@@ -16,6 +19,10 @@
 - Forces (Gravity, Force Module and Custom Force) are now multiplied by the uniform world scale (largest absolute axis of `lossyScale`, matching Radius) instead of the per-axis `localScale`. This fixes reversed forces on mirrored (negative-scale) objects, wrong directions on rotated non-uniformly scaled objects, and parent scale being ignored. Unchanged for objects with positive uniform scale and unscaled parents.
 - Sleep Threshold is now scaled with the same world scale, so sleeping behaves the same at any object size.
 - Added the `globalScale` property.
+- The `material` setter now behaves like `sharedMaterial` (same convention as `Renderer.material`): after `material = A`, reading `material` returns a copy owned by the component instead of asset A itself, so changes no longer affect other components sharing A.
+- Accessing `material` in edit mode now logs a warning once and returns `sharedMaterial` instead of creating a copy.
+- `InitStructures()` now restores the current pose before rebuilding at runtime, so it can be called directly while simulating. Previously, bones rebuilt in a simulated pose recorded it as their rest pose.
+- Documented which runtime changes require `InitStructures()`.
 
 ## [1.8.3] - 2026-12-10
 
