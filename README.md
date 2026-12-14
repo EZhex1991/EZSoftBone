@@ -46,6 +46,7 @@ Tutorial Videos:
     - Rooted: Each root bone uses the longest child-chain length beneath itself.
     - Unified: Use the longest child-chain length found in the entire system.
   - Sibling Rotation Constraints: Whether sibling constraints also drive node rotation.
+  - Branch Rotation: Rotate bones with multiple children (branch points) from their children's average rest direction to their average simulated direction. Twist around the bone axis is not recovered, and children spread evenly around the bone cancel out and produce no rotation. Off by default, in which case branch points keep their animated rotation.
   - Closed Siblings: Enable closed-loop circular constraints.
 - Collision
   - Collision Layers: Layers of `EZSoftBoneCollider` components that participate in collision checks. Extra Colliders are not filtered by layer.

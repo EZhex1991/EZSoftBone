@@ -46,6 +46,7 @@ EZSoftBone是一个简单动力学模拟器，你可以用它实现自然的头�
     - Rooted: 各Root使用其最长子链的长度
     - Unified: 使用整个系统中最长子链的长度
   - Sibling Rotation Constraints: 同级约束是否带动节点旋转
+  - Branch Rotation: 有多个子节点的骨骼（分叉点）是否从各子节点静止方向的平均值旋转到模拟方向的平均值。不还原绕骨骼自身轴向的扭转；子节点围绕骨骼均匀分布时方向会相互抵消，不产生旋转。默认关闭，此时分叉点保持动画中的旋转
   - Closed Siblings: 是否使用闭合环状约束
 - Collision
   - Collision Layers: 参与碰撞的`EZSoftBoneCollider`所在的层，Extra Colliders不受层的过滤

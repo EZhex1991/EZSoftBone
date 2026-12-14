@@ -22,6 +22,7 @@ namespace EZhex1991.EZSoftBone
         private SerializedProperty m_SiblingConstraints;
         private SerializedProperty m_ClosedSiblings;
         private SerializedProperty m_SiblingRotationConstraints;
+        private SerializedProperty m_BranchRotation;
         private SerializedProperty m_LengthUnification;
 
         private SerializedProperty m_CollisionLayers;
@@ -52,6 +53,7 @@ namespace EZhex1991.EZSoftBone
             m_SiblingConstraints = serializedObject.FindProperty(nameof(m_SiblingConstraints));
             m_ClosedSiblings = serializedObject.FindProperty(nameof(m_ClosedSiblings));
             m_SiblingRotationConstraints = serializedObject.FindProperty(nameof(m_SiblingRotationConstraints));
+            m_BranchRotation = serializedObject.FindProperty(nameof(m_BranchRotation));
             m_LengthUnification = serializedObject.FindProperty(nameof(m_LengthUnification));
 
             m_CollisionLayers = serializedObject.FindProperty(nameof(m_CollisionLayers));
@@ -118,6 +120,8 @@ namespace EZhex1991.EZSoftBone
             {
                 initRequired = true;
             }
+            // Only affects how transforms are written, so no rebuild is needed
+            EditorGUILayout.PropertyField(m_BranchRotation);
 
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("Collision", EditorStyles.boldLabel);

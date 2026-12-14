@@ -153,11 +153,15 @@ namespace EZhex1991.EZSoftBone
                     childBones[i].RevertTransforms(startDepth);
                 }
             }
-            public void UpdateTransform(bool siblingRotationConstraints, int startDepth)
+            public void UpdateTransform(bool siblingRotationConstraints, bool branchRotation, int startDepth)
             {
                 if (depth > startDepth)
                 {
-                    if (childBones.Count == 1)
+                    if (childBones.Count > 1)
+                    {
+                        if (branchRotation) transform.rotation *= GetBranchRotation();
+                    }
+                    else if (childBones.Count == 1)
                     {
                         Bone childBone = childBones[0];
                         transform.rotation *= Quaternion.FromToRotation(childBone.localPosition,
@@ -199,8 +203,25 @@ namespace EZhex1991.EZSoftBone
                 if (systemSpace != null) systemPosition = systemSpace.InverseTransformPoint(worldPosition);
                 for (int i = 0; i < childBones.Count; i++)
                 {
-                    childBones[i].UpdateTransform(siblingRotationConstraints, startDepth);
+                    childBones[i].UpdateTransform(siblingRotationConstraints, branchRotation, startDepth);
                 }
+            }
+
+            // Rotates from the average rest direction of the children to their average simulated direction.
+            // Directions are normalized so every child counts equally; twist around the bone axis is not recovered.
+            private Quaternion GetBranchRotation()
+            {
+                Vector3 restDirection = Vector3.zero;
+                Vector3 simulatedDirection = Vector3.zero;
+                for (int i = 0; i < childBones.Count; i++)
+                {
+                    Bone childBone = childBones[i];
+                    restDirection += childBone.localPosition.normalized;
+                    simulatedDirection += transform.InverseTransformVector(childBone.worldPosition - worldPosition).normalized;
+                }
+                // Children spread evenly around the bone cancel out, leaving no meaningful direction
+                if (restDirection.sqrMagnitude < 1e-6f || simulatedDirection.sqrMagnitude < 1e-6f) return Quaternion.identity;
+                return Quaternion.FromToRotation(restDirection, simulatedDirection);
             }
 
             public void ResetSimulation()
@@ -312,6 +333,9 @@ namespace EZhex1991.EZSoftBone
         [SerializeField]
         private bool m_SiblingRotationConstraints = true;
         public bool siblingRotationConstraints { get { return m_SiblingRotationConstraints; } set { m_SiblingRotationConstraints = value; } }
+        [SerializeField, Tooltip("Rotate bones with multiple children from their children's average rest direction to their average simulated direction")]
+        private bool m_BranchRotation = false;
+        public bool branchRotation { get { return m_BranchRotation; } set { m_BranchRotation = value; } }
         [SerializeField]
         private UnificationMode m_LengthUnification = UnificationMode.None;
         public UnificationMode lengthUnification { get { return m_LengthUnification; } set { m_LengthUnification = value; } }
@@ -724,7 +748,7 @@ namespace EZhex1991.EZSoftBone
         {
             for (int i = 0; i < m_Structures.Count; i++)
             {
-                m_Structures[i].UpdateTransform(siblingRotationConstraints, m_BuiltStartDepth);
+                m_Structures[i].UpdateTransform(siblingRotationConstraints, branchRotation, m_BuiltStartDepth);
             }
         }
     }

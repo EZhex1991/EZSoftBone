@@ -11,6 +11,7 @@
 
 ### Added
 
+- Added the `Branch Rotation` option (off by default): bones with multiple children rotate from their children's average rest direction to their average simulated direction, so meshes skinned to branch points bend with the simulation.
 - Added the `globalScale` property.
 - Added `Use Unscaled Time` to `EZSoftBoneForceField`, so forces can keep moving when `Time.timeScale` is 0.
 - Added demo scripts: `EZSoftBoneDemoHint` shows usage hints on screen (also in edit mode), and `EZSoftBoneDemoMover` moves an object back and forth along its local X axis by a relative offset range, so it can still be dragged freely. They are compiled into their own `EZhex1991.EZSoftBone.Demo` assembly.
