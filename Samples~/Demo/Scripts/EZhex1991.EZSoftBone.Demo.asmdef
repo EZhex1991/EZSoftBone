@@ -1,0 +1,9 @@
+{
+    "name": "EZhex1991.EZSoftBone.Demo",
+    "rootNamespace": "EZhex1991.EZSoftBone.Demo",
+    "references": [
+        "EZhex1991.EZSoftBone"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": []
+}
