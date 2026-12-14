@@ -216,15 +216,16 @@ namespace EZhex1991.EZSoftBone
         public static void PointOutsideBox(ref Vector3 position, BoxCollider collider, float spacing)
         {
             Vector3 positionToCollider = collider.transform.InverseTransformPoint(position) - collider.center;
-            PointOutsideBox(ref positionToCollider, collider.size.Abs() / 2 + GetLocalSpacing(collider.transform, spacing));
+            PointOutsideBox(ref positionToCollider, collider.size.Abs() / 2 + GetLocalSpacing(collider.transform, spacing), collider.transform.lossyScale.Abs());
             position = collider.transform.TransformPoint(collider.center + positionToCollider);
         }
-        private static void PointOutsideBox(ref Vector3 position, Vector3 boxSize)
+        private static void PointOutsideBox(ref Vector3 position, Vector3 boxSize, Vector3 scale)
         {
             Vector3 distanceToCenter = position.Abs();
             if (distanceToCenter.x < boxSize.x && distanceToCenter.y < boxSize.y && distanceToCenter.z < boxSize.z)
             {
-                Vector3 distance = (distanceToCenter - boxSize).Abs();
+                // Compare in world units, so non-uniform scale does not pick a face that is actually farther away
+                Vector3 distance = Vector3.Scale((distanceToCenter - boxSize).Abs(), scale);
                 if (distance.x < distance.y)
                 {
                     if (distance.x < distance.z)
@@ -253,7 +254,7 @@ namespace EZhex1991.EZSoftBone
         public static void PointInsideBox(ref Vector3 position, BoxCollider collider, float spacing)
         {
             Vector3 positionToCollider = collider.transform.InverseTransformPoint(position) - collider.center;
-            PointInsideBox(ref positionToCollider, collider.size.Abs() / 2 - GetLocalSpacing(collider.transform, spacing));
+            PointInsideBox(ref positionToCollider, Vector3.Max(Vector3.zero, collider.size.Abs() / 2 - GetLocalSpacing(collider.transform, spacing)));
             position = collider.transform.TransformPoint(collider.center + positionToCollider);
         }
         private static void PointInsideBox(ref Vector3 position, Vector3 boxSize)

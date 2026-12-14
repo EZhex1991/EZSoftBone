@@ -2,32 +2,47 @@
 
 ## [Unreleased]
 
-### Fixed
+### Breaking Changes
 
-- Fixed Box collider spacing being distorted when the collider's Transform is rotated by angles other than multiples of 90 degrees.
-- Fixed Sphere collider Inside Mode ignoring the collider's Transform scale.
-- Fixed an exception thrown while iterating colliders when an `EZSoftBoneCollider` referenced a non-convex MeshCollider.
-- Fixed `material` still returning the previously assigned material after `sharedMaterial` was changed.
-- Fixed the inspector refreshing the radius with the previous values, and only refreshing the first object when multiple objects were selected.
-- Fixed the material inspector keeping a stale target after Undo, prefab revert or script assignment, which could apply edits to the previously referenced material.
-- Fixed the force field gizmo using `Time.time` instead of the force field's own time, so it did not show the force actually applied.
-- Fixed a clone created with `Instantiate` silently falling back to the default material when the original, whose `material` had been accessed, was destroyed. The clone now takes its own copy in `Awake`.
-- Fixed runtime material copies and the default material being written into the serialized material field, which could leak them into saved scenes. Runtime copies are now marked `HideFlags.DontSave`, and `sharedMaterial` returns the default material without assigning it.
+- Renamed `SetRestState()` to `ResetSimulation()`. It resets the simulated positions and velocities and never changes the rest pose, which the old name suggested. Update calls to `SetRestState()`.
+- The `material` setter now behaves like `sharedMaterial` (same convention as `Renderer.material`): after `material = A`, reading `material` returns a copy owned by the component instead of asset A itself, so changes no longer affect other components sharing A. Use `sharedMaterial` to modify A directly.
+- `EZSoftBone` now runs with `[DefaultExecutionOrder(1000)]`, after most scripts, so movement applied in other `LateUpdate` scripts is no longer one frame behind. Scripts that read bone positions in `LateUpdate` should run after it. A value set in Project Settings > Script Execution Order overrides it.
+- Forces (Gravity, Force Module and Custom Force) are now multiplied by the uniform world scale (largest absolute axis of `lossyScale`, matching Radius) instead of the per-axis `localScale`. This fixes reversed forces on mirrored (negative-scale) objects, wrong directions on rotated non-uniformly scaled objects, and parent scale being ignored. Unchanged for objects with positive uniform scale and unscaled parents.
+
+### Added
+
+- Added the `globalScale` property.
+- Added `Use Unscaled Time` to `EZSoftBoneForceField`, so forces can keep moving when `Time.timeScale` is 0.
+- Added demo scripts: `EZSoftBoneDemoHint` shows usage hints on screen (also in edit mode), and `EZSoftBoneDemoMover` moves an object back and forth along its local X axis by a relative offset range, so it can still be dragged freely.
+- Documented runtime structure changes (`InitStructures()`), custom forces (`customForce`), teleporting (`ResetSimulation()`), execution order, Collision Layers and End Bones behaviour, and that collision is calculated on bone nodes only.
 
 ### Changed
 
 - Generic collision (Extra Colliders and non-primitive reference colliders) now uses `Physics.ComputePenetration`, pushing bones out to the surface in one step instead of moving them out gradually.
 - `EZSoftBoneCollider` now supports non-convex MeshCollider (surface contact only) and other collider types such as TerrainCollider.
 - Inside Mode on non-primitive colliders now logs a warning once instead of changing the `Inside Mode` setting.
-- Forces (Gravity, Force Module and Custom Force) are now multiplied by the uniform world scale (largest absolute axis of `lossyScale`, matching Radius) instead of the per-axis `localScale`. This fixes reversed forces on mirrored (negative-scale) objects, wrong directions on rotated non-uniformly scaled objects, and parent scale being ignored. Unchanged for objects with positive uniform scale and unscaled parents.
-- Sleep Threshold is now scaled with the same world scale, so sleeping behaves the same at any object size.
-- Added the `globalScale` property.
-- The `material` setter now behaves like `sharedMaterial` (same convention as `Renderer.material`): after `material = A`, reading `material` returns a copy owned by the component instead of asset A itself, so changes no longer affect other components sharing A.
+- Sleep Threshold is now scaled with the world scale, so sleeping behaves the same at any object size.
 - Accessing `material` in edit mode now logs a warning once and returns `sharedMaterial` instead of creating a copy.
 - `InitStructures()` now restores the current pose before rebuilding at runtime, so it can be called directly while simulating. Previously, bones rebuilt in a simulated pose recorded it as their rest pose.
-- Documented which runtime changes require `InitStructures()`.
-- Added `Use Unscaled Time` to `EZSoftBoneForceField`, so forces can keep moving when `Time.timeScale` is 0.
+- Split the force documentation into `EZSoftBoneForceField` and `EZSoftBoneForce`, and fixed typos in the README.
 
+### Fixed
+
+- Fixed Box collider spacing being distorted when the collider's Transform is rotated by angles other than multiples of 90 degrees.
+- Fixed Box collider Inside Mode flipping bones back and forth when the spacing exceeded half the box size.
+- Fixed Box collider Outside Mode pushing bones toward a farther face on non-uniformly scaled boxes.
+- Fixed Sphere collider Inside Mode ignoring the collider's Transform scale.
+- Fixed an exception thrown while iterating colliders when an `EZSoftBoneCollider` referenced a non-convex MeshCollider.
+- Fixed Extra Colliders on inactive GameObjects still affecting bones.
+- Fixed material values multiplied by curves outside 0-1 making the simulation unstable; the results are now clamped to 0-1.
+- Fixed `material` still returning the previously assigned material after `sharedMaterial` was changed.
+- Fixed a clone created with `Instantiate` silently falling back to the default material when the original, whose `material` had been accessed, was destroyed. The clone now takes its own copy in `Awake`.
+- Fixed runtime material copies and the default material being written into the serialized material field, which could leak them into saved scenes. Runtime copies are now marked `HideFlags.DontSave`, and `sharedMaterial` returns the default material without assigning it.
+- Fixed the default material being created without `HideFlags.DontSave` and renamed on every access.
+- Fixed changing `startDepth` at runtime affecting reverting and simulation before `InitStructures()` was called.
+- Fixed the inspector refreshing the radius with the previous values, and only refreshing the first object when multiple objects were selected.
+- Fixed the material inspector keeping a stale target after Undo, prefab revert or script assignment, which could apply edits to the previously referenced material.
+- Fixed the force field gizmo using `Time.time` instead of the force field's own time, so it did not show the force actually applied.
 ## [1.8.3] - 2026-12-10
 
 ### Fixed

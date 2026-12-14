@@ -44,27 +44,31 @@ namespace EZhex1991.EZSoftBone
             get
             {
                 if (m_DefaultMaterial == null)
+                {
                     m_DefaultMaterial = CreateInstance<EZSoftBoneMaterial>();
-                m_DefaultMaterial.name = "SBMat_Default";
+                    m_DefaultMaterial.name = "SBMat_Default";
+                    m_DefaultMaterial.hideFlags = HideFlags.DontSave;
+                }
                 return m_DefaultMaterial;
             }
         }
 
+        // Curves are not limited to 0-1, so results are clamped; values outside 0-1 make the simulation unstable
         public float GetDamping(float t)
         {
-            return damping * dampingCurve.Evaluate(t);
+            return Mathf.Clamp01(damping * dampingCurve.Evaluate(t));
         }
         public float GetStiffness(float t)
         {
-            return stiffness * stiffnessCurve.Evaluate(t);
+            return Mathf.Clamp01(stiffness * stiffnessCurve.Evaluate(t));
         }
         public float GetResistance(float t)
         {
-            return resistance * resistanceCurve.Evaluate(t);
+            return Mathf.Clamp01(resistance * resistanceCurve.Evaluate(t));
         }
         public float GetSlackness(float t)
         {
-            return slackness * slacknessCurve.Evaluate(t);
+            return Mathf.Clamp01(slackness * slacknessCurve.Evaluate(t));
         }
     }
 }

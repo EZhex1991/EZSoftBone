@@ -11,6 +11,9 @@ namespace EZhex1991.EZSoftBone
 {
     public delegate Vector3 CustomForce(float normalizedLength);
 
+    // Runs late so movement from character controllers, cameras or IK in other LateUpdate scripts is already applied.
+    // A value set in Project Settings > Script Execution Order overrides this.
+    [DefaultExecutionOrder(1000)]
     public class EZSoftBone : MonoBehaviour
     {
         public static readonly float DeltaTime_Min = 1e-6f;
@@ -200,14 +203,14 @@ namespace EZhex1991.EZSoftBone
                 }
             }
 
-            public void SetRestState()
+            public void ResetSimulation()
             {
                 worldPosition = transform.position;
                 systemPosition = systemSpace == null ? worldPosition : systemSpace.InverseTransformPoint(worldPosition);
                 speed = Vector3.zero;
                 for (int i = 0; i < childBones.Count; i++)
                 {
-                    childBones[i].SetRestState();
+                    childBones[i].ResetSimulation();
                 }
             }
             public void UpdateSpace()
@@ -385,11 +388,11 @@ namespace EZhex1991.EZSoftBone
         }
         private void OnEnable()
         {
-            SetRestState();
+            ResetSimulation();
         }
         private void Update()
         {
-            RevertTransforms(startDepth);
+            RevertTransforms(m_BuiltStartDepth);
         }
         private void LateUpdate()
         {
@@ -409,7 +412,7 @@ namespace EZhex1991.EZSoftBone
         }
         private void OnDisable()
         {
-            RevertTransforms(startDepth);
+            RevertTransforms(m_BuiltStartDepth);
         }
 
 #if UNITY_EDITOR
@@ -449,7 +452,7 @@ namespace EZhex1991.EZSoftBone
             Gizmos.color = Color.Lerp(Color.white, Color.red, bone.normalizedLength);
             if (bone.parentBone != null)
                 Gizmos.DrawLine(bone.worldPosition, bone.parentBone.worldPosition);
-            if (bone.depth > startDepth)
+            if (bone.depth > m_BuiltStartDepth)
                 Gizmos.DrawWireSphere(bone.worldPosition, bone.radius);
             if (siblingConstraints != UnificationMode.None)
             {
@@ -463,7 +466,7 @@ namespace EZhex1991.EZSoftBone
 
         public void RevertTransforms()
         {
-            RevertTransforms(startDepth);
+            RevertTransforms(m_BuiltStartDepth);
         }
         public void RevertTransforms(int startDepth)
         {
@@ -484,11 +487,11 @@ namespace EZhex1991.EZSoftBone
             SetTreeLength();
             RefreshRadius();
         }
-        public void SetRestState()
+        public void ResetSimulation()
         {
             for (int i = 0; i < m_Structures.Count; i++)
             {
-                m_Structures[i].SetRestState();
+                m_Structures[i].ResetSimulation();
             }
         }
 
@@ -631,7 +634,7 @@ namespace EZhex1991.EZSoftBone
         }
         private void UpdateBones(Bone bone, float deltaTime)
         {
-            if (bone.depth > startDepth)
+            if (bone.depth > m_BuiltStartDepth)
             {
                 Vector3 oldWorldPosition, newWorldPosition, expectedPosition;
                 oldWorldPosition = newWorldPosition = bone.worldPosition;
@@ -699,7 +702,7 @@ namespace EZhex1991.EZSoftBone
                     }
                     foreach (Collider collider in extraColliders)
                     {
-                        if (collider != null && bone.transform != collider.transform && collider.enabled)
+                        if (collider != null && bone.transform != collider.transform && collider.enabled && collider.gameObject.activeInHierarchy)
                             EZSoftBoneUtility.PointOutsideCollider(ref newWorldPosition, collider, bone.radius);
                     }
                 }
@@ -721,7 +724,7 @@ namespace EZhex1991.EZSoftBone
         {
             for (int i = 0; i < m_Structures.Count; i++)
             {
-                m_Structures[i].UpdateTransform(siblingRotationConstraints, startDepth);
+                m_Structures[i].UpdateTransform(siblingRotationConstraints, m_BuiltStartDepth);
             }
         }
     }

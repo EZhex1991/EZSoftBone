@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SBForce_Demo_Curve
   m_EditorClassIdentifier: 
   m_Force: 0
-  m_Turbulence: {x: 1, y: 1, z: 50}
+  m_Turbulence: {x: 5, y: 5, z: 250}
   m_TurbulenceMode: 0
   m_Frequency: {x: 1, y: 1, z: 1}
   m_TimeCycle: 12
