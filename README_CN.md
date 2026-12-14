@@ -8,7 +8,7 @@ EZSoftBone是一个简单动力学模拟器，你可以用它实现自然的头�
 最低支持 Unity 版本：`2022.3`。
  
 如果你觉得它对你有所帮助，你可以在下面的链接购买：
-[AssetStore](https://assetstore.unity.com/packages/slug/148136)
+[AssetStore](https://assetstore.unity.com/packages/slug/425260)
 [AssetStoreChina](https://assetstore.u3d.cn/packages/tools/physics/assetstore-package-20007189)
 
 或者，你可以选择其他方式表示感谢 [Donate](Documentation~/Images/Donate.jpg)。

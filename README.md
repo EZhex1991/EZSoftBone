@@ -8,7 +8,7 @@ EZSoftBone is a simple kinematic simulator for Unity, designed to simulate soft 
 Minimum supported Unity version: `2022.3`.
 
 If you find it helpful, you may purchase it on AssetStore  
-- [AssetStore](https://assetstore.unity.com/packages/slug/148136)  
+- [AssetStore](https://assetstore.unity.com/packages/slug/425260)  
 - [AssetStoreChina](https://assetstore.u3d.cn/packages/tools/physics/assetstore-package-20007189)
 
 [Donations](Documentation~/Images/Donate.jpg) are also always welcome.
