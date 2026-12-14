@@ -4,6 +4,7 @@
 
 ### Breaking Changes
 
+- Raised the minimum supported Unity version to 2022.3. The demo scenes and presets are now saved with Unity 2022.3 and cannot be opened reliably in older versions.
 - Renamed `SetRestState()` to `ResetSimulation()`. It resets the simulated positions and velocities and never changes the rest pose, which the old name suggested. Update calls to `SetRestState()`.
 - The `material` setter now behaves like `sharedMaterial` (same convention as `Renderer.material`): after `material = A`, reading `material` returns a copy owned by the component instead of asset A itself, so changes no longer affect other components sharing A. Use `sharedMaterial` to modify A directly.
 - `EZSoftBone` now runs with `[DefaultExecutionOrder(1000)]`, after most scripts, so movement applied in other `LateUpdate` scripts is no longer one frame behind. Scripts that read bone positions in `LateUpdate` should run after it. A value set in Project Settings > Script Execution Order overrides it.

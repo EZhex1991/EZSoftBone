@@ -5,7 +5,7 @@
 
 EZSoftBone is a simple kinematic simulator for Unity, designed to simulate soft objects such as hair, tail, breast, skirt and more.
 
-Minimum supported Unity version: `2020.3`.
+Minimum supported Unity version: `2022.3`.
 
 If you find it helpful, you may purchase it on AssetStore  
 - [AssetStore](https://assetstore.unity.com/packages/slug/148136)  
