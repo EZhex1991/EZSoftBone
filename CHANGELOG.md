@@ -16,10 +16,14 @@
 - Added the `globalScale` property.
 - Added `Use Unscaled Time` to `EZSoftBoneForceField`, so forces can keep moving when `Time.timeScale` is 0.
 - Added demo scripts: `EZSoftBoneDemoHint` shows usage hints on screen (also in edit mode), and `EZSoftBoneDemoMover` moves an object back and forth along its local X axis by a relative offset range, so it can still be dragged freely. They are compiled into their own `EZhex1991.EZSoftBone.Demo` assembly.
+- Added Japanese (`README.ja.md`) and Korean (`README.ko.md`) README, with a language bar at the top of every README.
 - Documented runtime structure changes (`InitStructures()`), custom forces (`customForce`), teleporting (`ResetSimulation()`), execution order, Collision Layers and End Bones behaviour, and that collision is calculated on bone nodes only.
 
 ### Changed
 
+- Renamed `README_CN.md` to `README.zh-Hans.md` to use standard language codes (BCP 47).
+- Updated the Asset Store link.
+- The English, Japanese and Korean README now link donations to PayPal (https://paypal.me/EZhex1991); the Chinese README keeps the existing donation image.
 - Generic collision (Extra Colliders and non-primitive reference colliders) now uses `Physics.ComputePenetration`, pushing bones out to the surface in one step instead of moving them out gradually.
 - `EZSoftBoneCollider` now supports non-convex MeshCollider (surface contact only) and other collider types such as TerrainCollider.
 - Inside Mode on non-primitive colliders now logs a warning once instead of changing the `Inside Mode` setting.

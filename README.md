@@ -1,6 +1,6 @@
 # EZSoftBone
 
-[查看中文介绍](README_CN.md)  
+[English](README.md) | [简体中文](README.zh-Hans.md) | [日本語](README.ja.md) | [한국어](README.ko.md)  
 [View it on GitHub](https://github.com/EZhex1991/EZSoftBone)  
 
 EZSoftBone is a simple kinematic simulator for Unity, designed to simulate soft objects such as hair, tail, breast, skirt and more.
@@ -11,7 +11,7 @@ If you find it helpful, you may purchase it on AssetStore
 - [AssetStore](https://assetstore.unity.com/packages/slug/425260)  
 - [AssetStoreChina](https://assetstore.u3d.cn/packages/tools/physics/assetstore-package-20007189)
 
-[Donations](Documentation~/Images/Donate.jpg) are also always welcome.
+[Donations](https://paypal.me/EZhex1991) via PayPal are also always welcome.
 
 Should you need a refund, send your Invoice Number to ezhex1991@outlook.com. **Refunds are accepted for any reason**.
 

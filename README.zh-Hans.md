@@ -1,6 +1,6 @@
 # EZSoftBone
 
-[English ReadMe](README.md)  
+[English](README.md) | [简体中文](README.zh-Hans.md) | [日本語](README.ja.md) | [한국어](README.ko.md)  
 [View it on GitHub](https://github.com/EZhex1991/EZSoftBone)  
 
 EZSoftBone是一个简单动力学模拟器，你可以用它实现自然的头发、尾巴、胸部、裙子等柔性物体的运动效果。
