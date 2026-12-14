@@ -1,6 +1,6 @@
 {
   "name": "ezhex1991.ezsoftbone",
-  "version": "1.8.3",
+  "version": "1.9.0",
   "displayName": "EZSoftBone",
   "description": "EZSoftBone is a simple kinematic simulator for Unity, you can use it to simulate hair/tail/breast/skirt and other soft objects.",
   "unity": "2022.3",
